@@ -20,16 +20,16 @@ src/main/java/com/empresa/restaurant_clean_architecture/
 │   │   ├── Pedido.java             # Entidad: Pedido
 │   │   └── Plato.java              # Entidad: Plato
 │   └── repositories/
-│       └── PedidoRepository.java    # Interfaz del repositorio (contrato)
+│       └── IPedidoRepository.java   # Interfaz del repositorio (contrato)
 │
 ├── usecases/                        # Capa de Casos de Uso (Lógica de negocio)
-│   └── CrearPedidoUseCase.java     # Caso de uso: Crear un pedido
+│   └── CrearPedidoUseCase.java     # Caso de uso: Crear un pedido (@Service)
 │
 ├── adapters/                        # Capa de Adaptadores (Interfaces externas)
 │   ├── controllers/
-│   │   └── PedidoController.java   # Controlador REST
+│   │   └── PedidoController.java   # Controlador REST (@RestController)
 │   ├── persistence/
-│   │   └── PedidoRepositoryImpl.java # Implementación del repositorio
+│   │   └── PedidoRepositoryImpl.java # Implementación del repositorio (@Repository)
 │   └── dtos/
 │       ├── CrearPedidoRequest.java  # DTO de entrada
 │       ├── PedidoResponse.java      # DTO de salida
@@ -53,17 +53,21 @@ src/main/java/com/empresa/restaurant_clean_architecture/
 - Fácil crear mocks para pruebas
 
 ### 3. **Independencia de la Base de Datos**
-- La interfaz `PedidoRepository` está en el dominio
-- La implementación está en los adaptadores
+- La interfaz `IPedidoRepository` está en el dominio
+- La implementación `PedidoRepositoryImpl` está en los adaptadores
 - Cambiar de BD no afecta la lógica de negocio
 
 ### 4. **Inversión de Dependencias**
 ```
-Controller → UseCase → Repository (interfaz)
-                           ↓
-                    RepositoryImpl (implementación)
+PedidoController (@RestController)
+        ↓
+CrearPedidoUseCase (@Service)
+        ↓
+IPedidoRepository (interfaz en domain)
+        ↓
+PedidoRepositoryImpl (@Repository)
 ```
-Las capas internas no conocen las externas.
+Las capas internas no conocen las externas. Las dependencias apuntan hacia adentro.
 
 ### 5. **Separación de DTOs y Entidades**
 - **DTOs** (`CrearPedidoRequest`, `PedidoResponse`): En la capa de adaptadores
@@ -244,21 +248,26 @@ curl -X POST http://localhost:8080/pedidos \
 ## 🔄 Flujo de Ejecución
 
 ```
-1. Cliente envía POST /pedidos con CrearPedidoRequest
+1. Cliente envía POST /pedidos con CrearPedidoRequest (JSON)
    ↓
-2. PedidoController recibe la solicitud
+2. PedidoController (@RestController) recibe la solicitud
    ↓
-3. Controller llama a CrearPedidoUseCase.ejecutar(request)
+3. Controller inyecta CrearPedidoUseCase y llama a ejecutar(request)
    ↓
-4. UseCase mapea DTOs a entidades del dominio (Pedido, Plato)
+4. CrearPedidoUseCase (@Service) mapea DTOs a entidades del dominio
+   - Crea instancia de Pedido (entidad pura del dominio)
+   - Crea instancias de Plato (entidades puras del dominio)
    ↓
-5. UseCase llama a PedidoRepository.guardar(pedido)
+5. UseCase llama a IPedidoRepository.guardar(pedido)
    ↓
-6. PedidoRepositoryImpl persiste el pedido
+6. PedidoRepositoryImpl (@Repository) implementa la persistencia
+   - Actualmente solo imprime en consola (sin BD real)
    ↓
-7. UseCase devuelve PedidoResponse
+7. UseCase mapea entidades a PedidoResponse (DTO de salida)
+   - Genera UUID para el pedido
+   - Convierte Plato a PlatoResponse
    ↓
-8. Controller devuelve ResponseEntity con HTTP 201
+8. Controller devuelve ResponseEntity<PedidoResponse> con HTTP 201 (CREATED)
 ```
 
 ## 🧪 Próximas Mejoras

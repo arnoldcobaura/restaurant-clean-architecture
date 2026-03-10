@@ -5,7 +5,7 @@ import com.empresa.restaurant_clean_architecture.adapters.dtos.PedidoResponse;
 import com.empresa.restaurant_clean_architecture.adapters.dtos.PlatoResponse;
 import com.empresa.restaurant_clean_architecture.domain.entities.Pedido;
 import com.empresa.restaurant_clean_architecture.domain.entities.Plato;
-import com.empresa.restaurant_clean_architecture.domain.repositories.PedidoRepository;
+import com.empresa.restaurant_clean_architecture.domain.repositories.IPedidoRepository;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -13,9 +13,9 @@ import org.springframework.stereotype.Service;
 @Service // clean architecture - se recomien estrictamente crear un archivo de configuración para cada use case pero por practicidad se omite
 public class CrearPedidoUseCase {
 
-    private final PedidoRepository repository;
+    private final IPedidoRepository repository;
 
-    public CrearPedidoUseCase(PedidoRepository repository){
+    public CrearPedidoUseCase(IPedidoRepository repository){
         this.repository = repository;
     }
 
